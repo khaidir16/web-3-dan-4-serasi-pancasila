@@ -25,70 +25,92 @@
       .join("")}</tbody></table></div>`;
 
   // ---------- Beranda ----------
-  const person = (x, y, shirt, skin) =>
-    `<g><circle cx="${x}" cy="${y}" r="17" fill="${skin}"/><path d="M${x - 27} ${y + 50}q27-46 54 0z" fill="${shirt}"/></g>`;
-  const HERO_ART = `<svg class="hero-art" viewBox="0 0 400 330" role="img" aria-label="Ilustrasi siswa beragam bekerja sama dan bermusyawarah">
-      <ellipse cx="200" cy="300" rx="170" ry="18" fill="rgba(0,0,0,.18)"/>
-      <circle cx="200" cy="170" r="128" fill="rgba(255,255,255,.12)"/>
-      <path class="float" d="M200 22l6.6 13.4 14.8 2.2-10.7 10.4 2.5 14.7L200 55.8l-13.2 6.9 2.5-14.7-10.7-10.4 14.8-2.2z" fill="#ffd77a"/>
-      <ellipse cx="200" cy="262" rx="118" ry="30" fill="#f2c14e"/>
-      <ellipse cx="200" cy="256" rx="118" ry="30" fill="#ffd77a"/>
-      ${person(112, 176, "#0d7a6b", "#c98d63")}${person(288, 176, "#6d3fc1", "#f2c7a5")}
-      ${person(160, 200, "#ffffff", "#8d5a3b")}${person(240, 200, "#d99a1e", "#e8b48a")}
-      <rect x="182" y="232" width="36" height="28" rx="5" fill="#b3202a"/><rect x="190" y="228" width="20" height="5" rx="2" fill="#7c121a"/>
-      <path d="M194 246l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <g class="float d2"><rect x="40" y="86" width="92" height="46" rx="16" fill="#fff"/><path d="M76 131l-4 15 18-15z" fill="#fff"/>
-        <circle cx="66" cy="109" r="6" fill="#0d7a6b"/><circle cx="86" cy="109" r="6" fill="#d99a1e"/><circle cx="106" cy="109" r="6" fill="#6d3fc1"/></g>
-      <g class="float d3"><rect x="268" y="80" width="96" height="48" rx="16" fill="#fff"/><path d="M318 127l4 15-18-15z" fill="#fff"/>
-        <text x="316" y="112" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="18" fill="#b3202a">Setuju!</text></g>
-      <g class="float"><circle cx="350" cy="232" r="22" fill="#fff"/><text x="350" y="240" text-anchor="middle" font-size="22">🧩</text></g>
-      <g class="float d2"><circle cx="52" cy="228" r="22" fill="#fff"/><text x="52" y="236" text-anchor="middle" font-size="22">🎭</text></g>
-    </svg>`;
-
-  const statCard = (href, tile, value, label) =>
-    `<a class="card card-link stat-card" href="${href}"><div class="tile ${tile[0]}" aria-hidden="true">${tile[1]}</div><div class="stat">${value}</div><span class="small muted">${label}</span></a>`;
+  const ring = (pct, color, label) =>
+    `<div class="ring" style="--p:${Math.max(0, Math.min(100, Math.round(pct)))};--rc:${color}" aria-hidden="true"><span>${label}</span></div>`;
   const miniBar = (done, total) => `<span class="mini-progress" aria-label="${done} dari ${total} tahap"><span style="width:${(done / total) * 100}%"></span></span>`;
+  const count = (v) => (typeof v === "number" ? `<span data-count="${v}">${v}</span>` : v);
 
   R.beranda = function () {
     const p = App.progressSummary();
-    const nama = App.state.profile.nama;
-    const koopTotal = (id) => App.KOOP_STAGES[id].length;
-    return `<section class="hero"><div>
-        <p class="chip gold">Model No. 3 + No. 4 · Pendidikan Pancasila SD</p>
-        <h1>Belajar bersama, <span class="hl">berperan</span> dengan bijak.</h1>
-        <p><strong>SERASI</strong> adalah laboratorium untuk mahasiswa PGSD. Rasakan sendiri Cooperative Learning untuk memahami keberagaman suku, agama, dan budaya, lalu terapkan nilainya lewat bermain peran musyawarah memilih ketua kelas.</p>
-        <div class="row"><a class="btn" href="#/kooperatif">🧩 Mulai Kooperatif</a><a class="btn btn-outline" href="#/bermain-peran">🎭 Mulai Bermain Peran</a></div>
-        <div class="hero-stats"><div><strong>4</strong><span>tipe kooperatif</span></div><div><strong>${D.SCENARIOS.length}</strong><span>skenario peran</span></div><div><strong>9</strong><span>tahap Shaftel</span></div><div><strong>${D.TOPICS.length}</strong><span>materi keberagaman</span></div></div>
-      </div>${HERO_ART}</section>
-      ${nama ? `<p class="greet">👋 Selamat datang kembali, <strong>${esc(nama)}</strong>.</p>` : `<div class="alert alert-info">Isi identitas di menu <a href="#/portofolio">Portofolio</a> agar hasil belajarmu dapat dikirim ke dosen.</div>`}
-      ${App.state.tes.pre ? "" : `<div class="alert alert-warn">📝 Sebelum mulai, kerjakan <a href="#/kuis/pretest">pretest</a> (10 soal) agar peningkatan belajarmu bisa diukur.</div>`}
-      <span class="eyebrow">Dua model, satu tujuan</span>
-      <div class="grid grid-2">
-        <section class="card model-card koop"><div class="tile" aria-hidden="true">🧩</div><span class="eyebrow tag">Model No. 3</span>
-          <h2>Cooperative Learning</h2><p class="muted">Kerja sama, toleransi, dan tanggung jawab melalui materi keberagaman suku, agama, budaya, dan bahasa.</p>
-          <ul>${D.COOP_TYPES.map((c) => `<li><span aria-hidden="true">${c.ikon}</span> ${esc(c.nama)} ${miniBar(App.koopDone(c.id), koopTotal(c.id))}</li>`).join("")}</ul>
-          <a class="btn" href="#/kooperatif">Buka lab kooperatif →</a></section>
-        <section class="card model-card rp"><div class="tile" aria-hidden="true">🎭</div><span class="eyebrow tag">Model No. 4</span>
-          <h2>Role Playing</h2><p class="muted">Sikap demokratis dan empati lewat dialog bercabang, pemungutan suara, dan pemeranan ulang.</p>
-          <ul>${D.SCENARIOS.map((s) => `<li><span aria-hidden="true">🗳</span> ${esc(s.judul)} ${miniBar(App.rpDone(s.id), App.RP_STAGES.length)}</li>`).join("")}</ul>
-          <a class="btn" href="#/bermain-peran">Buka lab bermain peran →</a></section>
-      </div>
-      <h2>Alur belajar terpadu</h2>
-      <div class="flow">${D.INTEGRATION_FLOW.map((f) => `<div class="flow-step"><strong>${esc(f.label)}</strong><span class="small muted">${esc(f.detail)}</span></div>`).join("")}</div>
-      <h2>Progres belajarmu</h2>
-      <div class="grid grid-5">
-        ${statCard("#/kooperatif", ["teal", "🧩"], `${p.koopFull}/${D.COOP_TYPES.length}`, "tipe kooperatif tuntas")}
-        ${statCard("#/bermain-peran", ["plum", "🎭"], `${p.rpFull}/${D.SCENARIOS.length}`, "skenario bermain peran")}
-        ${statCard("#/kuis/latihan", ["gold", "🏅"], p.quizBest === null ? "-" : p.quizBest, "skor kuis terbaik")}
-        ${statCard("#/refleksi", ["red", "💗"], p.sikap.overall === null ? "-" : p.sikap.overall, "skor sikap diri")}
-        ${statCard("#/kuis/" + (App.state.tes.pre ? "posttest" : "pretest"), ["teal", "📈"], p.gain ? p.gain.g : "-", "N-gain pretest → posttest")}
-      </div>
-      <h2>Untuk praktik mengajar</h2>
-      <div class="grid grid-3">
-        <a class="card card-link feature-card" href="#/modul-ajar"><div class="tile red" aria-hidden="true">📄</div><h3>Modul Ajar</h3><p class="small muted">Susun modul ajar Kurikulum Merdeka dari sintaks model, lalu unduh sebagai dokumen Word.</p></a>
-        <a class="card card-link feature-card" href="#/lkpd"><div class="tile gold" aria-hidden="true">🖨</div><h3>LKPD</h3><p class="small muted">Cetak lembar kerja kosong untuk siswa SD atau versi terisi sebagai contoh.</p></a>
-        <a class="card card-link feature-card" href="#/kelas"><div class="tile teal" aria-hidden="true">📽</div><h3>Mode Kelas</h3><p class="small muted">Bentuk kelompok heterogen, panggil nomor NHT, jalankan timer Think-Pair-Share, dan bagi peran.</p></a>
-      </div>`;
+    const st = App.state;
+    const nama = st.profile.nama;
+    const koopStages = D.COOP_TYPES.reduce((a, c) => a + App.KOOP_STAGES[c.id].length, 0);
+    const koopDoneAll = D.COOP_TYPES.reduce((a, c) => a + App.koopDone(c.id), 0);
+    const rpStages = D.SCENARIOS.length * App.RP_STAGES.length;
+    const rpDoneAll = D.SCENARIOS.reduce((a, s) => a + App.rpDone(s.id), 0);
+    const tes = App.tesSummary(st);
+    const stations = [
+      { href: "#/kooperatif", emo: "🧩", done: p.koopFull >= 1 },
+      { href: "#/kooperatif", emo: "🤝", done: p.koopFull === D.COOP_TYPES.length },
+      { href: "#/bermain-peran", emo: "🎭", done: p.rpFull >= 1 },
+      { href: "#/refleksi", emo: "💭", done: p.sikap.complete },
+    ];
+    const flow = D.INTEGRATION_FLOW.map((f, i) => {
+      const s = stations[i];
+      return `<a class="flow-step ${s.done ? "done" : ""}" href="${s.href}"><span class="emo" aria-hidden="true">${s.emo}</span><strong>${esc(f.label)}</strong><span class="small">${esc(f.detail)}</span><span class="done-tag">${s.done ? "✓ Selesai" : "Belum selesai"}</span></a>`;
+    }).join("");
+    const pc = (r, label, value, note) => `<div class="card progress-card">${r}<div><p class="muted small" style="margin:0">${label}</p><p class="stat">${value}</p><p class="small muted" style="margin:0">${note}</p></div></div>`;
+    const features = [
+      ["#/materi", "📘", "Materi", "Lima unsur kooperatif, sintaks empat tipe, sembilan tahap bermain peran, serta sila dan CP."],
+      ["#/kooperatif", "🧩", "Lab Kooperatif", "Jigsaw, STAD, NHT, dan TPS bersama Tim Garuda dengan materi keberagaman."],
+      ["#/bermain-peran", "🎭", "Lab Bermain Peran", `${D.SCENARIOS.length} skenario musyawarah dengan dialog bercabang dan pemungutan suara.`],
+      ["#/kuis", "📝", "Kuis & Tes", `Pretest, posttest dengan N-gain, dan ${D.QUIZ.length} soal latihan berpembahasan.`],
+      ["#/refleksi", "💭", "Refleksi & Sikap", "Penilaian diri, penilaian antarteman, dan refleksi terstruktur."],
+      ["#/modul-ajar", "📄", "Modul Ajar & LKPD", "Modul ajar Kurikulum Merdeka siap unduh Word dan LKPD siap cetak."],
+      ["#/kelas", "📽️", "Mode Kelas", "Bentuk kelompok heterogen, panggil nomor NHT, timer TPS, dan bagi peran."],
+      ["#/portofolio", "📂", "Portofolio", "Rekap progres, cadangan data, dan umpan balik dosen."],
+      ["#/dosen", "🎓", "Mode Dosen", "Nilai dengan rubrik, rekap CSV, dan data penelitian (N-gain, analisis butir)."],
+    ].map(([href, e, t, d]) => `<a class="card card-link feature" href="${href}"><span class="emo" aria-hidden="true">${e}</span><h3>${t}</h3><p class="muted small">${esc(d)}</p></a>`).join("");
+
+    return `<section class="hero">
+        <div>
+          <span class="eyebrow">Pendidikan Pancasila SD · Model No. 3 + No. 4</span>
+          <h1>Laboratorium <span class="hl">Cooperative Learning</span> &amp; <span class="hl">Bermain Peran</span></h1>
+          <p>Pahami <strong>keberagaman suku, agama, budaya, dan bahasa</strong> bersama tim melalui <strong>Jigsaw, STAD, NHT, dan Think-Pair-Share</strong>,
+          lalu latih <strong>sikap demokratis dan empati</strong> lewat bermain peran <strong>musyawarah memilih ketua kelas</strong>.</p>
+          <div class="row"><a class="btn" href="#/kooperatif">🧩 Mulai kooperatif</a><a class="btn btn-secondary" href="#/bermain-peran">🎭 Mulai bermain peran</a></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img class="mascot" src="assets/maskot.svg" alt="">
+          <span class="float f1">🤝</span><span class="float f2">🗳️</span><span class="float f3">🌏</span><span class="float f4">⭐</span>
+        </div>
+        <span class="batik-ribbon" aria-hidden="true"></span>
+      </section>
+      ${nama
+        ? `<div class="alert alert-ok welcome"><img src="assets/maskot.svg" alt=""><p>Selamat datang kembali, <strong>${esc(nama)}</strong>! Kamu sudah menuntaskan <strong>${p.koopFull}/${D.COOP_TYPES.length}</strong> tipe kooperatif dan <strong>${p.rpFull}/${D.SCENARIOS.length}</strong> skenario bermain peran.</p></div>`
+        : `<div class="alert alert-info welcome"><img src="assets/maskot.svg" alt=""><p>Isi identitas di menu <a href="#/portofolio">Portofolio</a> agar hasil belajarmu dapat dikirim ke dosen.</p></div>`}
+      ${st.tes.pre ? "" : `<div class="alert alert-warn">📝 Sebelum mulai, kerjakan <a href="#/kuis/pretest">pretest</a> (10 soal) agar peningkatan belajarmu bisa diukur.</div>`}
+      <section class="stack" aria-labelledby="model-title">
+        <h2 id="model-title" class="section-title"><span class="tag" aria-hidden="true">🎯</span>Dua model, satu tujuan</h2>
+        <div class="grid grid-2">
+          <div class="card model-card koop"><div class="band"><span class="big" aria-hidden="true">🧩</span><div><span class="chip ok">Model No. 3</span><h2>Cooperative Learning</h2></div></div>
+            <div class="body"><p class="muted">Kerja sama, toleransi, dan tanggung jawab melalui materi keberagaman suku, agama, budaya, dan bahasa.</p>
+            <ul>${D.COOP_TYPES.map((c) => `<li><span aria-hidden="true">${c.ikon}</span> ${esc(c.nama)} ${miniBar(App.koopDone(c.id), App.KOOP_STAGES[c.id].length)}</li>`).join("")}</ul>
+            <a class="btn" href="#/kooperatif">Buka lab kooperatif →</a></div></div>
+          <div class="card model-card rp"><div class="band"><span class="big" aria-hidden="true">🎭</span><div><span class="chip">Model No. 4</span><h2>Role Playing</h2></div></div>
+            <div class="body"><p class="muted">Sikap demokratis dan empati lewat dialog bercabang, pemungutan suara, dan pemeranan ulang.</p>
+            <ul>${D.SCENARIOS.map((s) => `<li><span aria-hidden="true">🗳️</span> ${esc(s.judul)} ${miniBar(App.rpDone(s.id), App.RP_STAGES.length)}</li>`).join("")}</ul>
+            <a class="btn" href="#/bermain-peran">Buka lab bermain peran →</a></div></div>
+        </div>
+      </section>
+      <section class="stack" aria-labelledby="alur-title">
+        <h2 id="alur-title" class="section-title"><span class="tag" aria-hidden="true">🗺️</span>Peta petualangan belajar</h2>
+        <div class="flow">${flow}</div>
+        <p class="small muted">Menghargai keberagaman adalah wujud sila ke-3, Persatuan Indonesia. Bermusyawarah dan menerima keputusan bersama adalah wujud sila ke-4.</p>
+      </section>
+      <section class="stack" aria-labelledby="progres-title">
+        <h2 id="progres-title" class="section-title"><span class="tag" aria-hidden="true">📈</span>Progres Anda</h2>
+        <div class="grid grid-4">
+          ${pc(ring((koopDoneAll / koopStages) * 100, "var(--s3)", Math.round((koopDoneAll / koopStages) * 100) + "%"), "Tahap kooperatif selesai", `${count(koopDoneAll)}/${koopStages}`, `${p.koopFull} tipe tuntas`)}
+          ${pc(ring((rpDoneAll / rpStages) * 100, "var(--s2)", Math.round((rpDoneAll / rpStages) * 100) + "%"), "Tahap bermain peran selesai", `${count(rpDoneAll)}/${rpStages}`, `${p.rpFull} skenario tuntas`)}
+          ${pc(ring(p.quizBest || 0, "var(--s4)", p.quizBest === null ? "–" : Math.round(p.quizBest)), "Kuis latihan terbaik", p.quizBest === null ? "–" : count(p.quizBest), `KKM ${D.QUIZ_KKM}`)}
+          ${pc(ring(tes.gain ? tes.gain.g * 100 : 0, "var(--s1)", tes.gain ? tes.gain.g : "–"), "N-gain pretest → posttest", tes.gain ? tes.gain.kategori : "–", `Pretest ${tes.pre ?? "–"} · posttest ${tes.post ?? "–"}`)}
+        </div>
+      </section>
+      <section class="stack" aria-labelledby="fitur-title">
+        <h2 id="fitur-title" class="section-title"><span class="tag" aria-hidden="true">🧰</span>Fitur</h2>
+        <div class="grid grid-features">${features}</div>
+      </section>`;
   };
 
   // ---------- Materi ----------
@@ -130,7 +152,8 @@
         stages: App.KOOP_STAGES[type.id],
         sintaks: type.sintaks,
         baseHash: "#/kooperatif/" + type.id,
-        title: type.ikon + " " + esc(type.nama),
+        title: esc(type.nama),
+        icon: type.ikon,
         crumb: `<a href="#/kooperatif">Kooperatif</a> › ${esc(type.nama)}`,
         intro: esc(type.ringkas) + " Materi: keberagaman suku, agama, budaya, dan bahasa.",
       });
@@ -156,7 +179,7 @@
         stages: App.RP_STAGES,
         sintaks: D.RP_SYNTAX,
         baseHash: "#/bermain-peran/" + s.id,
-        title: "🎭 " + esc(s.judul),
+        title: esc(s.judul),
         crumb: `<a href="#/bermain-peran">Bermain Peran</a> › ${esc(s.judul)}`,
         intro: `${esc(s.fase)} · ${s.silaKunci.map((k) => App.silaLabel(k)).join(", ")}`,
       });
@@ -214,6 +237,7 @@
     t[kind] = { answers, score: Core.scoreQuiz(D.TES, answers).score, at: new Date().toISOString() };
     App.save(true);
     App.rerender();
+    if (kind === "post" && App.confetti) App.confetti();
     window.scrollTo(0, 0);
   };
 
@@ -251,6 +275,7 @@
     q.best = q.best === null ? res.score : Math.max(q.best, res.score);
     App.save(true);
     App.rerender();
+    if (res.score >= D.QUIZ_KKM && App.confetti) App.confetti();
     window.scrollTo(0, 0);
   };
   App.actions["quiz-reset"] = function () {

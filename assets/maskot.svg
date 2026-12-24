@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230" role="img" aria-label="Maskot SERASI, kepingan puzzle ceria yang memegang balon percakapan">
+  <ellipse cx="104" cy="218" rx="66" ry="8" fill="#1f2544" opacity=".15"/>
+  <path d="M42 150c-18 2-26 14-24 28" fill="none" stroke="#1f2544" stroke-width="7" stroke-linecap="round"/>
+  <path d="M164 118c14-8 22-20 24-34" fill="none" stroke="#1f2544" stroke-width="7" stroke-linecap="round"/>
+  <g transform="rotate(-4 104 140)">
+    <path d="M44 70h40a20 20 0 1 1 40 0h40v38a20 20 0 1 1 0 40v58H44z" fill="#fff" stroke="#1f2544" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="58" y="86" width="92" height="18" rx="9" fill="#15803d"/>
+    <circle cx="82" cy="134" r="9" fill="#1f2544"/><circle cx="126" cy="134" r="9" fill="#1f2544"/>
+    <circle cx="85" cy="131" r="3" fill="#fff"/><circle cx="129" cy="131" r="3" fill="#fff"/>
+    <circle cx="66" cy="154" r="9" fill="#fb7185" opacity=".6"/><circle cx="142" cy="154" r="9" fill="#fb7185" opacity=".6"/>
+    <path d="M88 158c10 14 30 13 38-2" fill="none" stroke="#1f2544" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="70" cy="190" r="6" fill="#d97706"/><circle cx="87" cy="190" r="6" fill="#be185d"/><circle cx="104" cy="190" r="6" fill="#15803d"/><circle cx="121" cy="190" r="6" fill="#0369a1"/><circle cx="138" cy="190" r="6" fill="#0f766e"/>
+  </g>
+  <g transform="rotate(8 188 52)">
+    <path d="M160 22h52a10 10 0 0 1 10 10v28a10 10 0 0 1-10 10h-30l-12 12v-12h-10a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10z" fill="#fbbf24" stroke="#1f2544" stroke-width="5" stroke-linejoin="round"/>
+    <text x="186" y="52" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="17" fill="#1f2544">Ayo!</text>
+  </g>
+</svg>

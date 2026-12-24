@@ -27,16 +27,18 @@
   /** Dialog bertahap: setiap keputusan terbuka setelah keputusan sebelumnya diambil. */
   function dialog(scn, role, runPath, locked) {
     const choices = App.get(runPath) || {};
+    const answered = role.keputusan.filter((d, i) => d.opsi.some((x) => x.id === choices[i])).length;
+    const fresh = (i, isMe) => (!locked && answered > 0 && (isMe ? i === answered - 1 : i === answered) ? " enter" : "");
     let html = `<div class="dialog" aria-live="polite">`;
     for (const [i, dec] of role.keputusan.entries()) {
-      html += `<div class="bubble npc"><span class="who">Adegan ${i + 1}</span>${esc(dec.situasi)}</div>`;
+      html += `<div class="bubble npc${fresh(i, false)}"><span class="who">Adegan ${i + 1}</span>${esc(dec.situasi)}</div>`;
       const chosen = dec.opsi.find((x) => x.id === choices[i]);
       if (chosen) {
-        html += `<div class="bubble me"><span class="who">${esc(role.nama.split(" — ")[0])} (kamu)</span>${esc(chosen.teks)}</div>`;
+        html += `<div class="bubble me${fresh(i, true)}"><span class="who">${esc(role.nama.split(" — ")[0])} (kamu)</span>${esc(chosen.teks)}</div>`;
         continue;
       }
       if (!locked) {
-        html += `<div class="choices" role="group" aria-label="Pilihan tindakan adegan ${i + 1}"><p class="small muted">Apa yang kamu katakan atau lakukan sebagai ${esc(role.nama.split(" — ")[0])}?</p>${dec.opsi
+        html += `<div class="choices${answered > 0 ? " enter" : ""}" role="group" aria-label="Pilihan tindakan adegan ${i + 1}"><p class="small muted">Apa yang kamu katakan atau lakukan sebagai ${esc(role.nama.split(" — ")[0])}?</p>${dec.opsi
           .map((x) => `<button type="button" class="choice" data-action="rp-choose" data-path="${runPath}" data-i="${i}" data-opt="${x.id}">${esc(x.teks)}</button>`)
           .join("")}</div>`;
       }
@@ -227,6 +229,7 @@
     if (!App.get(p + ".suara")) return App.toast("Pilih salah satu pilihan terlebih dahulu.", true);
     App.set(p + ".voteDone", true);
     App.rerender();
+    if (App.confetti) App.confetti(50);
   };
 
   App.RP_STAGES = RP_STAGES;

@@ -1,5 +1,5 @@
 /* Service worker SERASI: jaringan dahulu agar selalu terbaru, cache sebagai cadangan saat offline. */
-const CACHE = "serasi-v3";
+const CACHE = "serasi-v4";
 const ASSETS = [
   "./",
   "index.html",
@@ -8,8 +8,8 @@ const ASSETS = [
   "assets/logo.svg",
   "assets/icon-192.png",
   "assets/icon-512.png",
-  "assets/fonts/PlusJakartaSans.woff2",
-  "assets/fonts/PlusJakartaSans-Italic.woff2",
+  "assets/fonts/Nunito.woff2",
+  "assets/maskot.svg",
   "js/core.js",
   "js/data.js",
   "js/ui.js",
@@ -20,6 +20,7 @@ const ASSETS = [
   "js/modul.js",
   "js/kelas.js",
   "js/admin.js",
+  "js/anim.js",
   "js/app.js",
 ];
 

@@ -23,6 +23,7 @@
     });
   }
 
+  let lastAnimated = null;
   App.rerender = function () {
     const [page, ...rest] = parseHash();
     const name = App.routes[page] ? page : "beranda";
@@ -34,6 +35,11 @@
     }
     setActiveNav(name);
     document.body.dataset.section = name;
+    appEl.dataset.page = name;
+    if (App.animate && location.hash !== lastAnimated) {
+      lastAnimated = location.hash;
+      App.animate(appEl);
+    }
     const title = (appEl.querySelector("h1") || {}).textContent;
     document.title = (title ? title.trim() + " — " : "") + "SERASI Pancasila";
   };

@@ -241,8 +241,8 @@
 
   App.needWords = (text, min, label) => (App.wc(text) >= min ? null : label + " minimal " + min + " kata (sekarang " + App.wc(text) + ").");
 
-  App.pageHead = (title, desc, crumb) =>
-    `<div class="page-head">${crumb ? `<div class="breadcrumb">${crumb}</div>` : ""}<h1>${title}</h1>${desc ? `<p>${desc}</p>` : ""}</div>`;
+  App.pageHead = (title, desc, crumb, icon) =>
+    `<div class="page-head"${icon ? ` style='--ph-icon:"${icon}"'` : ""}>${crumb ? `<div class="breadcrumb">${crumb}</div>` : ""}<h1>${title}</h1>${desc ? `<p>${desc}</p>` : ""}</div>`;
 
   root.App = App;
 })(typeof self !== "undefined" ? self : this);

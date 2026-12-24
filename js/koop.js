@@ -32,7 +32,7 @@
     const syn = sintaks && sintaks[n - 1];
     const next = n < stages.length ? `<a class="btn" href="${baseHash}/${n + 1}">Lanjut ke tahap ${n + 1} →</a>` : "";
     const allDone = doneCount === stages.length;
-    return `${App.pageHead(title, intro, crumb)}
+    return `${App.pageHead(title, intro, crumb, cfg.icon)}
       <div class="row-between"><span class="chip ${allDone ? "ok" : "gold"}">${doneCount}/${stages.length} tahap selesai</span>
       <div class="progress grow"><span style="width:${(doneCount / stages.length) * 100}%"></span></div></div>
       ${App.stepper(stages, rec, n, baseHash)}
@@ -56,7 +56,10 @@
     const err = stages[n - 1].validate(ctx);
     if (err) return App.toast(err, true);
     rec.done[n] = true;
-    if (n === stages.length) rec.completedAt = new Date().toISOString();
+    if (n === stages.length) {
+      rec.completedAt = new Date().toISOString();
+      if (App.confetti) App.confetti();
+    }
     App.save(true);
     App.toast("Tahap " + n + " selesai.");
     const base = kind === "rp" ? "#/bermain-peran/" : "#/kooperatif/";

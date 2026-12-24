@@ -2,6 +2,8 @@
 
 SERASI (Sinergi Kooperatif dan Bermain Peran) adalah laboratorium pembelajaran Pendidikan Pancasila SD untuk mahasiswa PGSD dan dosen. Situs ini menggabungkan model Cooperative Learning (Jigsaw, STAD, Numbered Heads Together, Think-Pair-Share) dengan materi keberagaman suku, agama, budaya, dan bahasa, serta Role Playing dengan materi musyawarah memilih ketua kelas.
 
+Tampilannya mengikuti tema situs pendamping RAGAM: gaya ceria untuk SD dengan garis tepi tebal, warna lima sila, maskot, dan aksen motif batik kawung, parang, dan truntum.
+
 Situs ini statis (HTML, CSS, dan JavaScript tanpa dependensi). Semua data tersimpan di localStorage browser, dan situs tetap bisa dipakai tanpa internet setelah dibuka sekali.
 
 ## Fitur
@@ -50,6 +52,7 @@ Uji logika inti ada di `tests/`. Buka `tests/index.html` di browser, atau jalank
 | `js/pages.js`, `js/admin.js` | Halaman mahasiswa, ruang dosen, dan data penelitian |
 | `js/lkpd.js`, `js/modul.js`, `js/kelas.js` | LKPD, Modul Ajar, dan Mode Kelas |
 | `sw.js`, `manifest.webmanifest` | Dukungan offline dan pemasangan aplikasi |
-| `assets/fonts/` | Font Plus Jakarta Sans (SIL Open Font License 1.1, lihat `OFL.txt`) |
+| `js/anim.js` | Animasi muncul saat digulir, hitung naik, dan confetti (mati bila "Kurangi animasi" aktif) |
+| `assets/fonts/` | Font Nunito (SIL Open Font License 1.1, lihat `OFL.txt`) |
 
 Situs pendamping untuk model PBL dan PjBL adalah PRAKARSA Pancasila.
