@@ -50,5 +50,6 @@ Uji logika inti ada di `tests/`. Buka `tests/index.html` di browser, atau jalank
 | `js/pages.js`, `js/admin.js` | Halaman mahasiswa, ruang dosen, dan data penelitian |
 | `js/lkpd.js`, `js/modul.js`, `js/kelas.js` | LKPD, Modul Ajar, dan Mode Kelas |
 | `sw.js`, `manifest.webmanifest` | Dukungan offline dan pemasangan aplikasi |
+| `assets/fonts/` | Font Plus Jakarta Sans (SIL Open Font License 1.1, lihat `OFL.txt`) |
 
 Situs pendamping untuk model PBL dan PjBL adalah PRAKARSA Pancasila.

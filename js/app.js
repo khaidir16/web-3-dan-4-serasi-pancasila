@@ -33,6 +33,7 @@
       appEl.innerHTML = `<div class="alert alert-err"><strong>Terjadi kesalahan saat menampilkan halaman.</strong><p class="small">${root.Core.esc(e.message)}</p><a href="#/beranda">Kembali ke beranda</a></div>`;
     }
     setActiveNav(name);
+    document.body.dataset.section = name;
     const title = (appEl.querySelector("h1") || {}).textContent;
     document.title = (title ? title.trim() + " — " : "") + "SERASI Pancasila";
   };
