@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Uji Logika SERASI</title>
+    <style>body{font-family:system-ui,sans-serif;padding:24px}.ok{color:#2e7d32}.err{color:#b3261e}</style>
+  </head>
+  <body>
+    <h1>Uji Logika SERASI</h1>
+    <ul id="out"></ul>
+    <script src="../js/core.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="core.test.js"></script>
+    <script>
+      const out = document.getElementById("out");
+      for (const r of self.TEST_RESULTS) {
+        const li = document.createElement("li");
+        li.className = r.ok ? "ok" : "err";
+        li.textContent = (r.ok ? "✔ " : "✘ ") + r.name + (r.ok ? "" : " — " + r.error);
+        out.appendChild(li);
+      }
+      document.title = self.TEST_RESULTS.every((r) => r.ok) ? "LULUS" : "GAGAL";
+    </script>
+  </body>
+</html>
