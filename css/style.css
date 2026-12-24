@@ -462,9 +462,6 @@ summary { cursor: pointer; font-weight: 800; }
 
 /* ---------- Mode Kelas ---------- */
 .kelas-stage { position: relative; background: var(--surface); border: 3px solid var(--ink); border-radius: 26px; padding: 28px; margin-top: 18px; box-shadow: 6px 6px 0 var(--ink); }
-.kelas-stage:fullscreen { overflow: auto; padding: 4vh 4vw; background: var(--bg); font-size: 1.4rem; border: none; border-radius: 0; }
-.kelas-stage:fullscreen .big-number { font-size: min(40vh, 40vw); }
-.kelas-stage:fullscreen .group-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .kelas-stage.finished { animation: flash 1s ease 3; }
 @keyframes flash { 50% { background: var(--sun-soft); } }
 .fs-btn { position: absolute; top: 14px; right: 14px; }
@@ -607,3 +604,36 @@ a.flow-step:hover::before { transform: scale(1.15) rotate(-10deg); }
 .confetti i { position: absolute; top: -24px; width: 10px; height: 16px; border-radius: 3px; animation: fall 2.6s cubic-bezier(0.25, 0.6, 0.5, 1) forwards; }
 @keyframes fall { to { transform: translate(var(--x, 0), 110vh) rotate(var(--r, 720deg)); opacity: 0.85; } }
 html.reduce-motion .confetti { display: none; }
+
+/* ---------- Penyesuaian HP (Android & iOS) ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, label, .choice, .option { -webkit-tap-highlight-color: rgba(251, 191, 36, 0.35); }
+/* iOS memperbesar halaman bila teks input di bawah 16px. */
+input[type="text"], input[type="date"], input[type="url"], input[type="number"], select, textarea { font-size: max(16px, 1rem); }
+.toast { width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+/* Layar penuh semu untuk iPhone yang tidak mendukung Fullscreen API pada elemen. */
+html.kelas-fs .kelas-stage {
+  position: fixed; inset: 0; z-index: 90; margin: 0; border: none; border-radius: 0; box-shadow: none; overflow: auto;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--bg); font-size: 1.2rem;
+}
+html.kelas-fs .kelas-stage .big-number { font-size: min(36vh, 42vw); }
+html.kelas-fs .kelas-stage .group-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+html.kelas-fs, html.kelas-fs body { overflow: hidden; }
+html.kelas-fs .site-header { z-index: 1; }
+@media (max-width: 420px) {
+  .chip { white-space: normal; max-width: 100%; }
+  .fs-btn { position: static; margin: 0 0 10px auto; display: flex; }
+}
+/* Di layar sentuh, efek hover tidak boleh tertinggal setelah diketuk. */
+@media (hover: none) {
+  .card-link:hover, a.flow-step:hover, .choice:hover, .option:hover, .stepper button:hover:not(:disabled),
+  .main-nav a:hover, .btn:hover, .role-pick:hover .role-card { transform: none; }
+  .card-link:hover { box-shadow: var(--pop); }
+  .btn:hover { box-shadow: var(--pop-sm); }
+  .role-pick.selected .role-card { transform: translateY(-3px) rotate(-1deg); }
+  .feature:hover .emo { transform: rotate(-5deg); }
+  .card-link:active, .btn:active, .choice:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+}
+.toast { z-index: 100; }
+.confetti { z-index: 95; }

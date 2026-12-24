@@ -11,10 +11,25 @@
 
   const reduceMotion = () => App.settings.reduceMotion || (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  function beep() {
+  let audioCtx = null;
+  // iOS Safari hanya mengizinkan suara dari AudioContext yang dibuka saat pengguna mengetuk.
+  function unlockAudio() {
     try {
       const Ctx = root.AudioContext || root.webkitAudioContext;
-      const ctx = new Ctx();
+      if (!audioCtx && Ctx) audioCtx = new Ctx();
+      if (audioCtx && audioCtx.state === "suspended") {
+        const r = audioCtx.resume();
+        if (r && r.catch) r.catch(() => {});
+      }
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+  function beep() {
+    try {
+      unlockAudio();
+      const ctx = audioCtx;
+      if (!ctx) return;
       [0, 0.35, 0.7].forEach((t) => {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
@@ -25,13 +40,13 @@
         o.start(ctx.currentTime + t);
         o.stop(ctx.currentTime + t + 0.3);
       });
-      setTimeout(() => ctx.close(), 1500);
     } catch (e) {
       /* Audio tidak tersedia; tampilan tetap memberi tanda selesai. */
     }
   }
 
-  const stage = (inner) => `<div id="kelas-stage" class="kelas-stage">${inner}<button class="btn btn-ghost btn-sm fs-btn" data-action="kelas-fullscreen">⛶ Layar penuh</button></div>`;
+  const stage = (inner) =>
+    `<div id="kelas-stage" class="kelas-stage"><button class="btn btn-ghost btn-sm fs-btn" data-action="kelas-fullscreen">${document.documentElement.classList.contains("kelas-fs") ? "✕ Tutup layar penuh" : "⛶ Layar penuh"}</button>${inner}</div>`;
 
   // ---------- Kelompok ----------
   function groupCards(groups, opt) {
@@ -221,6 +236,7 @@
     App.rerender();
   };
   App.actions["timer-start"] = () => {
+    unlockAudio();
     if (T.done) setPhases(T.phases);
     T.running = true;
     T.endAt = Date.now() + T.remaining * 1000;
@@ -274,11 +290,44 @@
     App.rerender();
   };
 
+  // Layar penuh ditandai kelas pada <html> agar tetap aktif saat isi Mode Kelas dirender ulang.
+  // Fullscreen API dipakai bila ada (Android, desktop, iPad); iPhone cukup memakai tampilan tetap layar penuh.
+  const html = document.documentElement;
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function exitFs() {
+    html.classList.remove("kelas-fs");
+    if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }
   App.actions["kelas-fullscreen"] = () => {
-    const el = document.getElementById("kelas-stage");
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (el && el.requestFullscreen) el.requestFullscreen().catch(() => App.toast("Layar penuh tidak didukung browser ini.", true));
+    if (html.classList.contains("kelas-fs")) {
+      exitFs();
+      return App.rerender();
+    }
+    html.classList.add("kelas-fs");
+    const req = html.requestFullscreen || html.webkitRequestFullscreen;
+    if (req) {
+      const res = req.call(html);
+      if (res && res.catch) res.catch(() => {});
+    }
+    App.rerender();
   };
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) =>
+    document.addEventListener(ev, () => {
+      if (!fsElement() && html.classList.contains("kelas-fs") && (html.requestFullscreen || html.webkitRequestFullscreen)) {
+        html.classList.remove("kelas-fs");
+        App.rerender();
+      }
+    })
+  );
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && html.classList.contains("kelas-fs")) {
+      exitFs();
+      App.rerender();
+    }
+  });
+  root.addEventListener("hashchange", () => {
+    if (html.classList.contains("kelas-fs")) exitFs();
+  });
 
   App.routes.kelas = function (tab) {
     const t = ["kelompok", "nomor", "timer", "peran"].includes(tab) ? tab : "kelompok";

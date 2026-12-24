@@ -1,5 +1,5 @@
 /* Service worker SERASI: jaringan dahulu agar selalu terbaru, cache sebagai cadangan saat offline. */
-const CACHE = "serasi-v4";
+const CACHE = "serasi-v5";
 const ASSETS = [
   "./",
   "index.html",
