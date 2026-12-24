@@ -559,6 +559,20 @@
   ];
   const QUIZ_KKM = 75;
 
+  // Instrumen pretest-posttest: soal berbeda dari kuis latihan agar pembahasan kuis tidak membocorkan kunci.
+  const TES = [
+    { id: "t1", soal: "Guru membagi kelas menjadi kelompok berisi siswa dengan kemampuan, jenis kelamin, dan latar belakang berbeda. Tujuan utamanya adalah …", opsi: ["Memudahkan guru menilai", "Memberi kesempatan siswa saling belajar dan menghargai perbedaan", "Memisahkan siswa yang pandai", "Mempercepat penyelesaian tugas"], answer: 1, bahas: "Kelompok heterogen adalah ciri pembelajaran kooperatif untuk saling belajar dan melatih toleransi." },
+    { id: "t2", soal: "Dalam Jigsaw, seorang siswa tidak memahami subtopik temannya karena temannya menjelaskan asal-asalan. Unsur kooperatif yang belum berjalan adalah …", opsi: ["Interaksi tatap muka", "Tanggung jawab perseorangan", "Evaluasi proses kelompok", "Kompetisi antarkelompok"], answer: 1, bahas: "Setiap ahli bertanggung jawab mengajarkan subtopiknya dengan baik; inilah tanggung jawab perseorangan." },
+    { id: "t3", soal: "Skor dasar Rani 80 dan skor kuisnya 75. Poin perkembangan Rani dalam STAD adalah …", opsi: ["5", "10", "20", "30"], answer: 1, bahas: "Skor kuis 1–10 poin di bawah skor dasar memberi 10 poin perkembangan." },
+    { id: "t4", soal: "Guru ingin semua siswa menyiapkan jawaban karena siapa pun bisa ditunjuk mewakili kelompok. Tipe kooperatif yang paling sesuai adalah …", opsi: ["Think-Pair-Share", "Jigsaw", "Numbered Heads Together", "STAD"], answer: 2, bahas: "Pada NHT, nomor dipanggil secara acak sehingga setiap anggota harus siap menjawab." },
+    { id: "t5", soal: "Siswa menuliskan pendapat sendiri, lalu mendiskusikannya dengan teman sebangku sebelum menyampaikannya ke kelas. Langkah ini adalah sintaks …", opsi: ["STAD", "Think-Pair-Share", "Jigsaw", "Group Investigation"], answer: 1, bahas: "Think (sendiri), Pair (berpasangan), Share (berbagi ke kelas)." },
+    { id: "t6", soal: "Dalam bermain peran, siswa yang tidak memerankan tokoh sebaiknya …", opsi: ["Menunggu giliran tanpa tugas", "Mengamati dengan lembar observasi sikap", "Membaca buku lain", "Menilai nilai akhir pemeran"], answer: 1, bahas: "Pengamat diberi lembar observasi agar tetap terlibat dan memberi masukan saat diskusi." },
+    { id: "t7", soal: "Setelah diskusi, guru meminta siswa memerankan kembali adegan dengan sikap yang lebih baik. Tahap ini disebut …", opsi: ["Pemanasan", "Menata panggung", "Pemeranan ulang", "Memilih pemeran"], answer: 2, bahas: "Pemeranan ulang memberi kesempatan mencoba perilaku alternatif hasil diskusi." },
+    { id: "t8", soal: "Musyawarah kelas tidak mencapai mufakat setelah semua pendapat didengar. Langkah yang sesuai sila ke-4 adalah …", opsi: ["Ketua kelas memutuskan sendiri", "Pemungutan suara yang jujur dan hasilnya diterima bersama", "Keputusan ditunda tanpa batas", "Pendapat terbanyak diambil tanpa voting"], answer: 1, bahas: "Voting adalah jalan terakhir bila mufakat tidak tercapai, dan hasilnya diterima dengan lapang dada." },
+    { id: "t9", soal: "Seorang siswa merasakan kecewanya teman yang kalah dalam pemilihan, lalu menghiburnya. Sikap ini menunjukkan …", opsi: ["Empati", "Kompetisi", "Kepatuhan", "Kemandirian"], answer: 0, bahas: "Empati adalah kemampuan merasakan dan memahami perasaan orang lain." },
+    { id: "t10", soal: "Pasangan model dan nilai yang PALING tepat adalah …", opsi: ["Cooperative Learning – sikap demokratis dan empati; Role Playing – hafalan", "Cooperative Learning – kerja sama dan toleransi; Role Playing – sikap demokratis dan empati", "Cooperative Learning – persaingan; Role Playing – kerja sama", "Keduanya hanya untuk hafalan sila"], answer: 1, bahas: "Kooperatif menumbuhkan kerja sama, toleransi, dan tanggung jawab; bermain peran menumbuhkan sikap demokratis dan empati." },
+  ];
+
   const LEVELS = ["Tidak terlihat", "Sangat terbatas", "Berkembang", "Baik", "Sangat baik"];
   const mk = (id, judul, fokus, weight, d) => ({ id, judul, fokus, weight, levels: d.map((descriptor, score) => ({ score, label: LEVELS[score], descriptor })) });
 
@@ -657,6 +671,7 @@
     RP_EVAL,
     QUIZ,
     QUIZ_KKM,
+    TES,
     RUBRIC_KOOP,
     RUBRIC_RP,
     FINAL_WEIGHTS,

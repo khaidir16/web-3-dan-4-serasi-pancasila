@@ -16,7 +16,7 @@
     const koopFull = D.COOP_TYPES.filter((t) => koopDone(t.id) === App.KOOP_STAGES[t.id].length).length;
     const rpFull = D.SCENARIOS.filter((s) => rpDone(s.id) === App.RP_STAGES.length).length;
     const sikap = Core.attitudeScore(D.ATTITUDE, D.DIMENSIONS, App.state.sikap.self);
-    return { koopFull, rpFull, quizBest: App.state.quiz.best, sikap };
+    return { koopFull, rpFull, quizBest: App.state.quiz.best, sikap, gain: App.tesSummary(App.state).gain };
   };
 
   const synTable = (rows) =>
@@ -33,6 +33,7 @@
         <p>Laboratorium pembelajaran untuk mahasiswa PGSD: rasakan sendiri <strong>Cooperative Learning</strong> (Jigsaw, STAD, Numbered Heads Together, Think-Pair-Share) untuk memahami keberagaman suku, agama, dan budaya, lalu terapkan nilainya melalui <strong>Role Playing</strong> musyawarah memilih ketua kelas.</p>
         <div class="row"><a class="btn btn-secondary" href="#/kooperatif">Mulai Kooperatif</a><a class="btn btn-secondary" href="#/bermain-peran">Mulai Bermain Peran</a></div></section>
       ${nama ? `<p>Selamat datang kembali, <strong>${esc(nama)}</strong>.</p>` : `<div class="alert alert-info">Isi identitas di menu <a href="#/portofolio">Portofolio</a> agar hasil belajarmu dapat dikirim ke dosen.</div>`}
+      ${App.state.tes.pre ? "" : `<div class="alert alert-warn">Sebelum mulai, kerjakan <a href="#/kuis/pretest">pretest</a> (10 soal) agar peningkatan belajarmu bisa diukur.</div>`}
       <h2>Mengapa digabung?</h2>
       <div class="table-wrap"><table><thead><tr><th>No</th><th>Model</th><th>Cocok untuk</th><th>Contoh materi</th></tr></thead><tbody>
         <tr><td>3</td><td><strong>Cooperative Learning</strong> (Jigsaw, STAD, NHT, TPS)</td><td>Kerja sama, toleransi, tanggung jawab</td><td>Keberagaman suku, agama, dan budaya</td></tr>
@@ -44,7 +45,13 @@
         <a class="card card-link center" href="#/bermain-peran"><div class="stat">${p.rpFull}/${D.SCENARIOS.length}</div><span class="small">skenario bermain peran</span></a>
         <a class="card card-link center" href="#/kuis"><div class="stat">${p.quizBest === null ? "-" : p.quizBest}</div><span class="small">skor kuis terbaik</span></a>
         <a class="card card-link center" href="#/refleksi"><div class="stat">${p.sikap.overall === null ? "-" : p.sikap.overall}</div><span class="small">skor sikap diri</span></a>
-        <a class="card card-link center" href="#/lkpd"><div class="stat">🖨</div><span class="small">cetak LKPD</span></a>
+        <a class="card card-link center" href="#/kuis/${App.state.tes.pre ? "posttest" : "pretest"}"><div class="stat">${p.gain ? p.gain.g : "-"}</div><span class="small">N-gain pretest → posttest</span></a>
+      </div>
+      <h2>Untuk praktik mengajar</h2>
+      <div class="grid grid-3">
+        <a class="card card-link gold" href="#/modul-ajar"><h3>📄 Modul Ajar</h3><p class="small">Susun modul ajar Kurikulum Merdeka dari sintaks model, lalu unduh sebagai dokumen Word.</p></a>
+        <a class="card card-link gold" href="#/lkpd"><h3>🖨 LKPD</h3><p class="small">Cetak lembar kerja kosong untuk siswa SD atau versi terisi sebagai contoh.</p></a>
+        <a class="card card-link gold" href="#/kelas"><h3>📽 Mode Kelas</h3><p class="small">Bentuk kelompok heterogen, panggil nomor NHT, jalankan timer Think-Pair-Share, dan bagi peran.</p></a>
       </div>`;
   };
 
@@ -128,17 +135,76 @@
       }).join("")}</div>`;
   };
 
-  // ---------- Kuis ----------
-  R.kuis = function () {
+  // ---------- Kuis, pretest, posttest ----------
+  App.tesSummary = function (st) {
+    const t = (st && st.tes) || {};
+    const pre = t.pre ? t.pre.score : null;
+    const post = t.post ? t.post.score : null;
+    return { pre, post, gain: Core.nGain(pre, post) };
+  };
+
+  function tesPanel(kind) {
+    const t = App.state.tes;
+    const done = t[kind];
+    const otherDone = kind === "pre" ? t.post : t.pre;
+    const label = kind === "pre" ? "Pretest" : "Posttest";
+    if (kind === "post" && !t.pre) {
+      return `<div class="alert alert-warn">Kerjakan <a href="#/kuis/pretest">pretest</a> terlebih dahulu agar peningkatan belajarmu dapat diukur.</div>`;
+    }
+    const intro =
+      kind === "pre"
+        ? `<div class="alert alert-info">Kerjakan pretest <strong>sebelum</strong> memulai aktivitas Kooperatif dan Bermain Peran. Kunci jawaban tidak ditampilkan agar posttest tetap valid. Pretest hanya dapat dikerjakan sekali.</div>`
+        : `<div class="alert alert-info">Kerjakan posttest <strong>setelah</strong> menyelesaikan aktivitas. Soalnya sama dengan pretest. Hasilnya dibandingkan dengan pretest memakai N-gain.</div>`;
+    const reveal = Boolean(done && (kind === "post" || otherDone));
+    const progress = App.progressSummary();
+    const warn = kind === "post" && !done && (progress.koopFull < D.COOP_TYPES.length || progress.rpFull < 1) ? `<div class="alert alert-warn small">Aktivitasmu belum lengkap (${progress.koopFull}/${D.COOP_TYPES.length} tipe kooperatif, ${progress.rpFull}/${D.SCENARIOS.length} skenario bermain peran). Posttest tetap bisa dikerjakan, tetapi sebaiknya selesaikan aktivitas dulu.</div>` : "";
+    const answersPath = done ? "tes." + kind + ".answers" : "tes.draft." + kind;
+    const sum = App.tesSummary(App.state);
+    const result = done
+      ? `<div class="alert alert-ok"><strong>${label} selesai</strong> (${Core.formatDate(done.at)}). Skor: <strong>${done.score}</strong>.${kind === "post" && sum.gain ? ` N-gain: <strong>${sum.gain.g}</strong> (${sum.gain.kategori}).` : ""}${kind === "pre" && !reveal ? " Pembahasan muncul setelah posttest." : ""}</div>`
+      : "";
+    return `${intro}${warn}${result}
+      ${D.TES.map((q, i) => App.mcq(answersPath, q, i, { reveal, locked: Boolean(done) })).join("")}
+      ${done ? "" : `<button class="btn" data-action="tes-submit" data-kind="${kind}">Kumpulkan ${label.toLowerCase()}</button>`}`;
+  }
+
+  App.actions["tes-submit"] = function (el) {
+    const kind = el.dataset.kind;
+    const t = App.state.tes;
+    if (t[kind]) return;
+    if (!App.allAnswered("tes.draft." + kind, D.TES)) return App.toast("Jawab semua soal terlebih dahulu.", true);
+    if (!confirm("Kumpulkan sekarang? Jawaban tidak dapat diubah lagi.")) return;
+    const answers = Object.assign({}, t.draft[kind]);
+    t[kind] = { answers, score: Core.scoreQuiz(D.TES, answers).score, at: new Date().toISOString() };
+    App.save(true);
+    App.rerender();
+    window.scrollTo(0, 0);
+  };
+
+  function latihanPanel() {
     const q = App.state.quiz;
     const submitted = q.submitted;
     const res = submitted ? Core.scoreQuiz(D.QUIZ, q.current) : null;
     const answered = D.QUIZ.filter((x) => q.current[x.id] !== undefined).length;
-    return `${App.pageHead("Kuis Konsep", "15 soal tentang Cooperative Learning, Role Playing, dan penerapannya dalam Pendidikan Pancasila. KKM " + D.QUIZ_KKM + ".")}
-      ${res ? `<div class="alert ${res.score >= D.QUIZ_KKM ? "alert-ok" : "alert-warn"}"><strong>Skor: ${res.score}</strong> (${res.correct}/${res.total} benar) — ${res.score >= D.QUIZ_KKM ? "Tuntas" : "Belum tuntas, pelajari pembahasan lalu coba lagi"}. Skor terbaik: ${q.best}.</div>` : `<p class="chip">${answered}/${D.QUIZ.length} terjawab</p>`}
+    return `${res ? `<div class="alert ${res.score >= D.QUIZ_KKM ? "alert-ok" : "alert-warn"}"><strong>Skor: ${res.score}</strong> (${res.correct}/${res.total} benar) — ${res.score >= D.QUIZ_KKM ? "Tuntas" : "Belum tuntas, pelajari pembahasan lalu coba lagi"}. Skor terbaik: ${q.best}.</div>` : `<p class="chip">${answered}/${D.QUIZ.length} terjawab</p>`}
       ${D.QUIZ.map((x, i) => App.mcq("quiz.current", x, i, { reveal: submitted })).join("")}
       <div class="row">${submitted ? `<button class="btn" data-action="quiz-reset">Ulangi kuis</button>` : `<button class="btn" data-action="quiz-submit">Kumpulkan</button>`}</div>
       ${q.attempts.length ? `<h3>Riwayat</h3><ul>${q.attempts.map((a) => `<li>${Core.formatDate(a.at)} — skor ${a.score}</li>`).join("")}</ul>` : ""}`;
+  }
+
+  R.kuis = function (tab) {
+    const t = App.state.tes;
+    const def = t.pre ? "latihan" : "pretest";
+    const cur = ["pretest", "latihan", "posttest"].includes(tab) ? tab : def;
+    const tabs = [
+      ["pretest", "Pretest" + (t.pre ? " ✓" : "")],
+      ["latihan", "Kuis latihan"],
+      ["posttest", "Posttest" + (t.post ? " ✓" : "")],
+    ];
+    const body = cur === "pretest" ? tesPanel("pre") : cur === "posttest" ? tesPanel("post") : latihanPanel();
+    const desc = cur === "latihan" ? "15 soal latihan tentang Cooperative Learning, Role Playing, dan penerapannya dalam Pendidikan Pancasila. KKM " + D.QUIZ_KKM + ". Boleh diulang." : "Tes 10 soal untuk mengukur peningkatan pemahaman sebelum dan sesudah belajar dengan SERASI.";
+    return `${App.pageHead("Kuis & Tes", desc)}
+      <div class="tabs" role="tablist">${tabs.map(([id, label]) => `<button role="tab" aria-selected="${id === cur}" data-action="go" data-href="#/kuis/${id}">${label}</button>`).join("")}</div>${body}`;
   };
   App.actions["quiz-submit"] = function () {
     const q = App.state.quiz;

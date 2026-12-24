@@ -51,11 +51,12 @@
   R.portofolio = function () {
     const p = App.progressSummary();
     const sum = activitySummary(App.state);
+    const tes = App.tesSummary(App.state);
     const fb = App.state.feedback;
     return `${App.pageHead("Portofolio", "Identitas, rekap progres, cadangan data, dan umpan balik dosen.")}
       <div class="grid grid-2">
         <section class="card"><h2>Identitas</h2>${App.input("profile.nama", { label: "Nama lengkap" })}${App.input("profile.nim", { label: "NIM" })}${App.input("profile.kelas", { label: "Kelas/rombel" })}${App.input("profile.prodi", { label: "Program studi", hint: "Contoh: PGSD" })}</section>
-        <section class="card"><h2>Rekap</h2><ul><li>Tipe kooperatif tuntas: <strong>${p.koopFull}/${D.COOP_TYPES.length}</strong></li><li>Skenario bermain peran tuntas: <strong>${p.rpFull}/${D.SCENARIOS.length}</strong></li><li>Kuis terbaik: <strong>${p.quizBest === null ? "-" : p.quizBest}</strong></li><li>Skor sikap diri: <strong>${p.sikap.overall === null ? "-" : p.sikap.overall}</strong></li></ul>
+        <section class="card"><h2>Rekap</h2><ul><li>Tipe kooperatif tuntas: <strong>${p.koopFull}/${D.COOP_TYPES.length}</strong></li><li>Skenario bermain peran tuntas: <strong>${p.rpFull}/${D.SCENARIOS.length}</strong></li><li>Kuis terbaik: <strong>${p.quizBest === null ? "-" : p.quizBest}</strong></li><li>Skor sikap diri: <strong>${p.sikap.overall === null ? "-" : p.sikap.overall}</strong></li><li>Pretest → posttest: <strong>${tes.pre ?? "-"} → ${tes.post ?? "-"}</strong>${tes.gain ? ` (N-gain ${tes.gain.g}, ${tes.gain.kategori})` : ""}</li></ul>
           <div class="row"><button class="btn" data-action="export-portfolio">⬇ Unduh portofolio (JSON)</button>
           <label class="btn btn-secondary file-btn">⬆ Pulihkan cadangan<input type="file" accept="application/json,.json" data-file="restore" hidden /></label></div>
           <p class="small muted">Berkas portofolio juga berfungsi sebagai cadangan. Memulihkan akan menimpa data di browser ini.</p></section>
@@ -164,9 +165,10 @@
       })
       .join("");
     const sikap = Core.attitudeScore(D.ATTITUDE, D.DIMENSIONS, (st.sikap || {}).self);
+    const tes = App.tesSummary(st);
     return `${App.pageHead(esc(st.profile.nama || "-") + " <span class='muted small'>(" + esc(st.profile.nim) + ")</span>", esc([st.profile.kelas, st.profile.prodi].filter(Boolean).join(" · ")), `<a href="#/dosen">Dosen</a> › Penilaian`)}
       <div class="grid grid-5">${[["Kooperatif", g.koop], ["Bermain peran", g.rp], ["Kuis terbaik", g.kuis], ["Nilai akhir", g.final], ["Huruf", g.grade]].map(([l, v]) => `<div class="card center"><div class="stat">${v === null ? "-" : v}</div><span class="small">${l}</span></div>`).join("")}</div>
-      <p class="small muted">Bobot nilai akhir: kooperatif ${D.FINAL_WEIGHTS.koop * 100}%, bermain peran ${D.FINAL_WEIGHTS.rp * 100}%, kuis ${D.FINAL_WEIGHTS.kuis * 100}%. Skor sikap diri (${sikap.overall === null ? "-" : sikap.overall}) bersifat formatif.</p>
+      <p class="small muted">Bobot nilai akhir: kooperatif ${D.FINAL_WEIGHTS.koop * 100}%, bermain peran ${D.FINAL_WEIGHTS.rp * 100}%, kuis ${D.FINAL_WEIGHTS.kuis * 100}%. Skor sikap diri (${sikap.overall === null ? "-" : sikap.overall}) bersifat formatif. Pretest → posttest: ${tes.pre ?? "-"} → ${tes.post ?? "-"}${tes.gain ? ` (N-gain ${tes.gain.g}, ${tes.gain.kategori})` : ""}.</p>
       ${progressTables(sum)}
       <h2>Jawaban Cooperative Learning</h2>${koopAnswers || "<p class='muted'>Belum ada.</p>"}
       <h3>Rubrik Cooperative Learning</h3>${rubricTable(D.RUBRIC_KOOP, base + ".grades.koop")}
@@ -177,12 +179,111 @@
       <button class="btn" data-action="export-feedback" data-key="${esc(key)}">⬇ Unduh umpan balik untuk mahasiswa</button>`;
   }
 
+  // ---------- Penelitian ----------
+  const avgOf = (xs) => {
+    const v = xs.filter((x) => typeof x === "number" && !Number.isNaN(x));
+    return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 : null;
+  };
+  const fmt = (v) => (v === null || v === undefined ? "-" : v);
+
+  function researchRows() {
+    return Object.values(App.dosen.students).map((e) => {
+      const st = e.portfolio;
+      const t = App.tesSummary(st);
+      const sum = activitySummary(st);
+      const rp = sum.rp.filter((r) => r.s1 && r.s1.complete);
+      const rp2 = sum.rp.filter((r) => r.s2 && r.s2.complete);
+      const sikap = Core.attitudeScore(D.ATTITUDE, D.DIMENSIONS, (st.sikap || {}).self);
+      return {
+        p: st.profile,
+        st,
+        pre: t.pre,
+        post: t.post,
+        gain: t.gain,
+        dem1: avgOf(rp.map((r) => r.s1.demokratis)),
+        emp1: avgOf(rp.map((r) => r.s1.empati)),
+        dem2: avgOf(rp2.map((r) => r.s2.demokratis)),
+        emp2: avgOf(rp2.map((r) => r.s2.empati)),
+        sikap,
+        kuis: st.quiz ? st.quiz.best : null,
+      };
+    });
+  }
+
+  function itemTable(title, kind, rows) {
+    const resp = rows.filter((r) => r.st.tes && r.st.tes[kind]).map((r) => r.st.tes[kind].answers);
+    if (resp.length < 2) return `<h3>${title}</h3><p class="muted">Butuh minimal 2 mahasiswa yang sudah mengerjakan.</p>`;
+    const a = Core.itemAnalysis(D.TES, resp);
+    return `<h3>${title} <span class="chip">n = ${a.n}</span> <span class="chip gold">KR-20 = ${fmt(a.kr20)}</span></h3>
+      <div class="table-wrap"><table><thead><tr><th>Butir</th><th>Kesukaran (p)</th><th>Kategori</th><th>Daya beda (D)</th><th>Kategori</th></tr></thead><tbody>${a.items
+        .map((it, i) => `<tr><td title="${esc(D.TES[i].soal)}">${i + 1}</td><td>${fmt(it.p)}</td><td>${it.pLabel}</td><td>${fmt(it.d)}</td><td>${it.dLabel === "Jelek" ? `<span class="chip warn">${it.dLabel}</span>` : it.dLabel}</td></tr>`)
+        .join("")}</tbody></table></div>`;
+  }
+
+  function choiceRecap() {
+    const students = Object.values(App.dosen.students).map((e) => e.portfolio);
+    return D.SCENARIOS.map((s) => {
+      const roles = s.roles
+        .map((r) => {
+          const runs = students.map((st) => (((st.rp || {})[s.id] || {}).data || {})).filter((d) => d.peran === r.id && d.run1);
+          if (!runs.length) return "";
+          const scenes = r.keputusan
+            .map((dec, i) => {
+              const best = dec.opsi.reduce((a, b) => (b.demokratis + b.empati > a.demokratis + a.empati ? b : a));
+              const counts = dec.opsi.map((o) => ({ o, c: runs.filter((d) => d.run1[i] === o.id).length }));
+              return `<tr><td>Adegan ${i + 1}</td>${counts.map(({ o, c }) => `<td class="${o.id === best.id ? "best-choice" : ""}" title="${esc(o.teks)}">${o.id.toUpperCase()}: <strong>${c}</strong> <span class="small muted">(${Math.round((c / runs.length) * 100)}%)</span></td>`).join("")}</tr>`;
+            })
+            .join("");
+          return `<p><strong>${esc(r.nama)}</strong> <span class="chip">${runs.length} mahasiswa</span></p><div class="table-wrap"><table><tbody>${scenes}</tbody></table></div>`;
+        })
+        .join("");
+      return roles ? `<details><summary>${esc(s.judul)}</summary>${roles}<p class="small muted">Sel hijau = pilihan dengan skor demokratis + empati tertinggi. Arahkan kursor ke sel untuk membaca teks pilihan.</p></details>` : "";
+    }).join("") || `<p class="muted">Belum ada data pemeranan.</p>`;
+  }
+
+  function researchPage() {
+    const rows = researchRows();
+    const done = rows.filter((r) => r.gain);
+    const cats = ["Tinggi", "Sedang", "Rendah"].map((c) => [c, done.filter((r) => r.gain.kategori === c).length]);
+    const meanPre = avgOf(done.map((r) => r.pre));
+    const meanPost = avgOf(done.map((r) => r.post));
+    const classGain = Core.nGain(meanPre, meanPost);
+    return `${App.pageHead("Data Penelitian", "Rekap pretest-posttest, N-gain, analisis butir, dan sikap dari portofolio yang diimpor. Cocok untuk penelitian tindakan kelas atau artikel jurnal.", `<a href="#/dosen">Dosen</a> › Penelitian`)}
+      <div class="row"><button class="btn" data-action="export-research">⬇ Data per mahasiswa (CSV)</button><button class="btn btn-secondary" data-action="export-items" data-kind="pre">⬇ Matriks butir pretest (CSV)</button><button class="btn btn-secondary" data-action="export-items" data-kind="post">⬇ Matriks butir posttest (CSV)</button></div>
+      <h2>Ringkasan N-gain</h2>
+      <div class="grid grid-5">${[["Mahasiswa lengkap", done.length + "/" + rows.length], ["Rata-rata pretest", fmt(meanPre)], ["Rata-rata posttest", fmt(meanPost)], ["Rata-rata N-gain", fmt(avgOf(done.map((r) => r.gain.g)))], ["N-gain kelas", classGain ? classGain.g + " (" + classGain.kategori + ")" : "-"]].map(([l, v]) => `<div class="card center"><div class="stat">${v}</div><span class="small">${l}</span></div>`).join("")}</div>
+      <p class="small muted">Kategori N-gain (Hake, 1998): tinggi ≥ 0,7; sedang 0,3–0,7; rendah &lt; 0,3. Sebaran: ${cats.map(([c, n]) => c + " " + n).join(", ")}. "Rata-rata N-gain" adalah rata-rata gain individu, sedangkan "N-gain kelas" dihitung dari rata-rata pretest dan posttest.</p>
+      <div class="table-wrap"><table><thead><tr><th>NIM</th><th>Nama</th><th>Pre</th><th>Post</th><th>N-gain</th><th>Kategori</th><th>Demokratis 1→2</th><th>Empati 1→2</th><th>Sikap diri</th></tr></thead><tbody>${rows
+        .map((r) => `<tr><td>${esc(r.p.nim)}</td><td>${esc(r.p.nama)}</td><td>${fmt(r.pre)}</td><td>${fmt(r.post)}</td><td>${r.gain ? r.gain.g : "-"}</td><td>${r.gain ? r.gain.kategori : "-"}</td><td>${fmt(r.dem1)} → ${fmt(r.dem2)}</td><td>${fmt(r.emp1)} → ${fmt(r.emp2)}</td><td>${fmt(r.sikap.overall)}</td></tr>`)
+        .join("")}</tbody></table></div>
+      <h2>Analisis butir tes</h2>
+      <p class="small muted">Kesukaran: mudah &gt; 0,7; sedang 0,3–0,7; sukar &lt; 0,3. Daya beda dari 27% kelompok atas dan bawah: sangat baik ≥ 0,4; baik ≥ 0,3; cukup ≥ 0,2; jelek &lt; 0,2. KR-20 setara dengan Cronbach's alpha untuk butir benar-salah.</p>
+      <div class="grid grid-2"><div>${itemTable("Pretest", "pre", rows)}</div><div>${itemTable("Posttest", "post", rows)}</div></div>
+      <h2>Rekap pilihan bermain peran (pemeranan pertama)</h2>${choiceRecap()}`;
+  }
+
+  App.actions["export-research"] = function () {
+    const head = ["NIM", "Nama", "Kelas", "Pretest", "Posttest", "N-gain", "Kategori N-gain", "Kuis terbaik", "Demokratis P1", "Empati P1", "Demokratis P2", "Empati P2", ...D.DIMENSIONS.map((d) => "Skor " + d.label), "Sikap rata-rata"];
+    const rows = researchRows().map((r) => [r.p.nim, r.p.nama, r.p.kelas, r.pre ?? "", r.post ?? "", r.gain ? r.gain.g : "", r.gain ? r.gain.kategori : "", r.kuis ?? "", r.dem1 ?? "", r.emp1 ?? "", r.dem2 ?? "", r.emp2 ?? "", ...r.sikap.dimensions.map((d) => d.score ?? ""), r.sikap.overall ?? ""]);
+    App.download("data-penelitian-serasi.csv", "\ufeff" + Core.toCSV([head, ...rows]), "text/csv;charset=utf-8");
+  };
+  App.actions["export-items"] = function (el) {
+    const kind = el.dataset.kind;
+    const students = researchRows().filter((r) => r.st.tes && r.st.tes[kind]);
+    if (!students.length) return App.toast("Belum ada data " + (kind === "pre" ? "pretest" : "posttest") + ".", true);
+    const a = Core.itemAnalysis(D.TES, students.map((r) => r.st.tes[kind].answers));
+    const head = ["NIM", "Nama", ...D.TES.map((_, i) => "B" + (i + 1)), "Total"];
+    const rows = students.map((r, i) => [r.p.nim, r.p.nama, ...a.matrix[i], a.matrix[i].reduce((x, y) => x + y, 0)]);
+    App.download(`matriks-butir-${kind === "pre" ? "pretest" : "posttest"}-serasi.csv`, "\ufeff" + Core.toCSV([head, ...rows]), "text/csv;charset=utf-8");
+  };
+
   R.dosen = function (key) {
+    if (key === "_riset") return researchPage();
     if (key) return studentDetail(key);
     const list = Object.entries(App.dosen.students);
     return `${App.pageHead("Ruang Dosen", "Impor berkas portofolio mahasiswa, nilai dengan rubrik analitik, lalu kirim umpan balik. Data dosen tersimpan terpisah di browser ini.")}
       <div class="row"><label class="btn file-btn">⬆ Impor portofolio (bisa banyak)<input type="file" accept="application/json,.json" multiple data-file="dosenImport" hidden /></label>
-      ${list.length ? `<button class="btn btn-secondary" data-action="export-csv">⬇ Rekap nilai (CSV)</button>` : ""}</div>
+      ${list.length ? `<button class="btn btn-secondary" data-action="export-csv">⬇ Rekap nilai (CSV)</button><a class="btn btn-secondary" href="#/dosen/_riset">📊 Data penelitian</a>` : ""}</div>
       ${list.length ? `<div class="table-wrap"><table><thead><tr><th>NIM</th><th>Nama</th><th>Kelas</th><th>Kooperatif</th><th>Bermain peran</th><th>Kuis</th><th>Akhir</th><th></th></tr></thead><tbody>${list
         .map(([k, e]) => {
           e.grades = e.grades || { koop: {}, rp: {} };

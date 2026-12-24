@@ -5,6 +5,7 @@
   const KEY = "serasi-pancasila:v1";
   const SETTINGS_KEY = "serasi-pancasila:settings";
   const DOSEN_KEY = "serasi-pancasila:dosen";
+  const KELAS_KEY = "serasi-pancasila:kelas";
 
   function defaultState() {
     return {
@@ -13,6 +14,7 @@
       koop: {},
       rp: {},
       quiz: { current: {}, submitted: false, attempts: [], best: null },
+      tes: { draft: { pre: {}, post: {} }, pre: null, post: null },
       sikap: { self: {}, peer: {}, peerName: "" },
       refleksi: {},
       feedback: null,
@@ -62,6 +64,14 @@
     else saveTimer = setTimeout(write, 300);
   };
   App.saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(App.settings));
+  App.kelas = Object.assign({ roster: "", size: 4, groups: [], roles: {}, called: [], maxNum: 4, groupsCount: 6, noRepeat: true }, load(KELAS_KEY, () => ({})));
+  App.saveKelas = () => {
+    try {
+      localStorage.setItem(KELAS_KEY, JSON.stringify(App.kelas));
+    } catch (e) {
+      App.toast("Gagal menyimpan data kelas.", true);
+    }
+  };
   App.saveDosen = () => {
     try {
       localStorage.setItem(DOSEN_KEY, JSON.stringify(App.dosen));
@@ -75,6 +85,7 @@
   // Awalan "@dosen." dan "@settings." menulis ke store lain; selain itu ke state mahasiswa.
   function target(path) {
     if (path.startsWith("@dosen.")) return [App.dosen, path.slice(7), App.saveDosen];
+    if (path.startsWith("@kelas.")) return [App.kelas, path.slice(7), App.saveKelas];
     if (path.startsWith("@settings.")) return [App.settings, path.slice(10), () => { App.saveSettings(); App.applySettings(); }];
     return [App.state, path, () => App.save()];
   }

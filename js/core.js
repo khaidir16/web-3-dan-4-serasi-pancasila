@@ -254,6 +254,108 @@
     return Math.min(max, Math.floor(random() * max) + 1);
   }
 
+  // ---------- Penelitian ----------
+  /** N-gain ternormalisasi (Hake, 1998) dengan kategori tinggi ≥ 0,7, sedang ≥ 0,3, rendah < 0,3. */
+  function nGain(pre, post) {
+    if (typeof pre !== "number" || typeof post !== "number" || Number.isNaN(pre) || Number.isNaN(post)) return null;
+    if (pre >= 100) return null;
+    const g = Math.round(((post - pre) / (100 - pre)) * 100) / 100;
+    const kategori = g >= 0.7 ? "Tinggi" : g >= 0.3 ? "Sedang" : "Rendah";
+    return { g, kategori };
+  }
+
+  const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  const round2 = (x) => (x === null ? null : Math.round(x * 100) / 100);
+
+  function difficultyLabel(p) {
+    return p > 0.7 ? "Mudah" : p >= 0.3 ? "Sedang" : "Sukar";
+  }
+  function discriminationLabel(d) {
+    if (d === null) return "-";
+    if (d >= 0.4) return "Sangat baik";
+    if (d >= 0.3) return "Baik";
+    if (d >= 0.2) return "Cukup";
+    return "Jelek";
+  }
+
+  /**
+   * Analisis butir: tingkat kesukaran (p), daya beda (D) dari 27% kelompok atas dan bawah,
+   * serta reliabilitas KR-20. `responses` adalah daftar objek {idSoal: indeksJawaban}.
+   */
+  function itemAnalysis(questions, responses) {
+    const rows = (responses || []).map((r) => questions.map((q) => (r && r[q.id] !== undefined && r[q.id] !== null && Number(r[q.id]) === q.answer ? 1 : 0)));
+    const n = rows.length;
+    const k = questions.length;
+    const totals = rows.map((r) => r.reduce((a, b) => a + b, 0));
+    const order = totals.map((t, i) => [t, i]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+    const g = n >= 2 ? Math.max(1, Math.round(n * 0.27)) : 0;
+    const upper = order.slice(0, g);
+    const lower = order.slice(n - g);
+    const items = questions.map((q, j) => {
+      const p = n ? rows.reduce((a, r) => a + r[j], 0) / n : null;
+      const d = g ? upper.reduce((a, i) => a + rows[i][j], 0) / g - lower.reduce((a, i) => a + rows[i][j], 0) / g : null;
+      return { id: q.id, p: round2(p), pLabel: p === null ? "-" : difficultyLabel(p), d: round2(d), dLabel: discriminationLabel(d === null ? null : round2(d)) };
+    });
+    let kr20 = null;
+    if (n >= 2 && k >= 2) {
+      const m = mean(totals);
+      const variance = totals.reduce((a, t) => a + (t - m) ** 2, 0) / n;
+      const spq = questions.reduce((a, _, j) => {
+        const p = rows.reduce((s, r) => s + r[j], 0) / n;
+        return a + p * (1 - p);
+      }, 0);
+      if (variance > 0) kr20 = round2((k / (k - 1)) * (1 - spq / variance));
+    }
+    return { n, k, items, kr20, matrix: rows };
+  }
+
+  // ---------- Pembentukan kelompok ----------
+  /** Satu baris per siswa: "Nama; L/P; skor; latar belakang". Hanya nama yang wajib. */
+  function parseRoster(text) {
+    return String(text || "")
+      .split(/\r?\n/)
+      .map((line) => line.split(/[;,\t]/).map((s) => s.trim()))
+      .filter((cols) => cols[0])
+      .map((cols) => {
+        const score = Number(String(cols[2] || "").replace(",", "."));
+        return { nama: cols[0], jk: (cols[1] || "").toUpperCase().slice(0, 1), skor: Number.isFinite(score) && cols[2] !== "" && cols[2] !== undefined ? score : null, latar: cols[3] || "" };
+      });
+  }
+
+  /**
+   * Kelompok heterogen: siswa diurutkan dari skor tertinggi lalu dibagikan per putaran (pola ular),
+   * dan dalam setiap putaran tiap siswa masuk ke kelompok yang paling sedikit memiliki
+   * jenis kelamin dan latar belakang yang sama dengannya.
+   */
+  function heterogeneousGroups(students, size, rng) {
+    const list = shuffle(students || [], rng);
+    const n = list.length;
+    if (n === 0) return [];
+    const k = Math.max(1, Math.ceil(n / Math.max(2, Number(size) || 4)));
+    const sorted = list.slice().sort((a, b) => (b.skor ?? -1) - (a.skor ?? -1));
+    const groups = Array.from({ length: k }, () => []);
+    for (let start = 0, round = 0; start < n; start += k, round += 1) {
+      const batch = sorted.slice(start, start + k);
+      const order = groups.map((_, i) => i);
+      if (round % 2 === 1) order.reverse();
+      const open = order.slice();
+      for (const s of batch) {
+        let best = open[0];
+        let bestPenalty = Infinity;
+        for (const gi of open) {
+          const penalty = groups[gi].filter((x) => s.jk && x.jk === s.jk).length + 2 * groups[gi].filter((x) => s.latar && x.latar.toLowerCase() === s.latar.toLowerCase()).length;
+          if (penalty < bestPenalty) {
+            best = gi;
+            bestPenalty = penalty;
+          }
+        }
+        groups[best].push(s);
+        open.splice(open.indexOf(best), 1);
+      }
+    }
+    return groups;
+  }
+
   // ---------- Portofolio ----------
   function validatePortfolio(obj) {
     if (!obj || typeof obj !== "object") return { ok: false, reason: "Berkas bukan JSON objek." };
@@ -309,6 +411,10 @@
     tallyVotes,
     roleplayScore,
     pickNumber,
+    nGain,
+    itemAnalysis,
+    parseRoster,
+    heterogeneousGroups,
     validatePortfolio,
     validateFeedback,
     toCSV,

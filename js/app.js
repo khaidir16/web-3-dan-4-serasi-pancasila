@@ -12,7 +12,9 @@
       .map((s) => decodeURIComponent(s));
   }
 
-  function setActiveNav(page) {
+  const NAV_ALIAS = { lkpd: "modul-ajar" };
+  function setActiveNav(name) {
+    const page = NAV_ALIAS[name] || name;
     document.querySelectorAll("[data-nav]").forEach((a) => {
       const on = a.dataset.nav === page;
       a.classList.toggle("active", on);
@@ -105,6 +107,9 @@
   });
 
   App.applySettings();
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
   if (!location.hash) history.replaceState(null, "", "#/beranda");
   App.rerender();
 })(typeof self !== "undefined" ? self : this);

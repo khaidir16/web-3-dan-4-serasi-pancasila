@@ -76,7 +76,7 @@
   });
 
   test("integritas data: kunci kuis, opsi, dan voting konsisten", () => {
-    const allQuiz = DATA.QUIZ.concat(DATA.STAD_QUIZ, ...DATA.TOPICS.map((t) => t.soal));
+    const allQuiz = DATA.QUIZ.concat(DATA.STAD_QUIZ, DATA.TES, ...DATA.TOPICS.map((t) => t.soal));
     const ids = new Set();
     for (const q of allQuiz) {
       ok(!ids.has(q.id), "id soal ganda: " + q.id);
@@ -92,6 +92,44 @@
         for (const d of r.keputusan) eq(new Set(d.opsi.map((x) => x.id)).size, d.opsi.length, "id opsi ganda pada " + r.id);
       }
     }
+  });
+
+  test("N-gain mengikuti rumus dan kategori Hake", () => {
+    eq(Core.nGain(40, 82), { g: 0.7, kategori: "Tinggi" });
+    eq(Core.nGain(50, 70), { g: 0.4, kategori: "Sedang" });
+    eq(Core.nGain(60, 66), { g: 0.15, kategori: "Rendah" });
+    eq(Core.nGain(100, 100), null, "pretest sempurna tidak bisa dihitung");
+    eq(Core.nGain(null, 80), null);
+  });
+
+  test("analisis butir: kesukaran, daya beda, dan KR-20", () => {
+    const qs = [{ id: "a", answer: 0 }, { id: "b", answer: 1 }, { id: "c", answer: 2 }];
+    const resp = [
+      { a: 0, b: 1, c: 2 },
+      { a: 0, b: 1, c: 0 },
+      { a: 0, b: 0, c: 0 },
+      { a: 1, b: 0, c: 0 },
+    ];
+    const r = Core.itemAnalysis(qs, resp);
+    eq(r.items.map((x) => x.p), [0.75, 0.5, 0.25]);
+    eq(r.items.map((x) => x.pLabel), ["Mudah", "Sedang", "Sukar"]);
+    eq(r.items.map((x) => x.d), [1, 1, 1], "satu siswa atas vs satu siswa bawah");
+    eq(r.kr20, 0.75, "sama dengan alpha SPSS untuk data ini");
+    eq(Core.itemAnalysis(qs, []).kr20, null);
+  });
+
+  test("roster dan kelompok heterogen seimbang", () => {
+    const roster = Core.parseRoster("Ani; P; 90; Jawa\nBudi;L;80;Batak\nCici;P;70;Bugis\nDodi;L;60;Jawa\nEka;P;50;Sunda\nFajar;L;40;Bali\nGita;P;30;Jawa\n\n");
+    eq(roster.length, 7);
+    eq(roster[1], { nama: "Budi", jk: "L", skor: 80, latar: "Batak" });
+    const groups = Core.heterogeneousGroups(roster, 4, () => 0.5);
+    eq(groups.length, 2);
+    eq(groups.map((g) => g.length).sort(), [3, 4]);
+    eq(groups.flat().length, 7, "tidak ada siswa hilang atau ganda");
+    ok(groups.every((g) => g.some((s) => s.jk === "L") && g.some((s) => s.jk === "P")), "setiap kelompok campuran jenis kelamin");
+    const avg = groups.map((g) => g.reduce((a, s) => a + s.skor, 0) / g.length);
+    ok(Math.abs(avg[0] - avg[1]) <= 15, "rata-rata skor kelompok berdekatan: " + avg);
+    eq(Core.parseRoster("Rina").map((s) => s.skor), [null]);
   });
 
   const failed = results.filter((r) => !r.ok);

@@ -88,7 +88,8 @@
     const sel = App.state.lkpdSel || "koop:jigsaw";
     const filled = Boolean(App.state.lkpdFilled);
     const opts = D.COOP_TYPES.map((c) => [`koop:${c.id}`, "Kooperatif — " + c.nama]).concat(D.SCENARIOS.map((s) => [`rp:${s.id}`, "Bermain Peran — " + s.judul]));
-    return `${App.pageHead("LKPD", "Cetak Lembar Kerja Peserta Didik untuk dipakai di kelas SD. Pilih versi kosong untuk siswa, atau versi terisi sebagai contoh/portofolio.")}
+    return `${App.pageHead("Perangkat Ajar", "Cetak Lembar Kerja Peserta Didik untuk dipakai di kelas SD. Pilih versi kosong untuk siswa, atau versi terisi sebagai contoh/portofolio.")}
+      ${App.perangkatTabs("lkpd")}
       <div class="card row">
         <div class="field grow"><label for="lkpd-sel">Jenis LKPD</label><select id="lkpd-sel" data-bind="lkpdSel" data-rerender>${opts.map(([v, l]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
         <label class="check"><input type="checkbox" data-bind="lkpdFilled" data-rerender ${filled ? "checked" : ""} /><span>Isi dengan jawaban saya</span></label>

@@ -384,3 +384,49 @@ html.contrast .award { background: #fff; color: #000; border-color: #000; }
 .flow { margin-bottom: 24px; }
 .toast { visibility: hidden; }
 .toast.show { visibility: visible; }
+
+/* ---------- Mode Kelas ---------- */
+.kelas-stage { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-top: 16px; box-shadow: var(--shadow); }
+.kelas-stage:fullscreen { overflow: auto; padding: 4vh 4vw; background: var(--bg); font-size: 1.4rem; }
+.kelas-stage:fullscreen .big-number { font-size: min(40vh, 40vw); }
+.kelas-stage.finished { animation: flash 1s ease 3; }
+@keyframes flash { 50% { background: var(--warn-soft); } }
+.fs-btn { position: absolute; top: 12px; right: 12px; }
+.caller { text-align: center; }
+.caller-label { font-size: 1.3rem; font-weight: 700; color: var(--muted); margin: 0; }
+.caller-sub { font-size: 1.3rem; font-weight: 600; color: var(--red-dark); }
+.big-number {
+  font-size: clamp(6rem, 22vw, 14rem); font-weight: 800; line-height: 1.05; color: var(--red);
+  font-variant-numeric: tabular-nums; margin: 8px 0;
+}
+.big-number.rolling { color: var(--gold); }
+.big-number.timer { font-size: clamp(4.5rem, 16vw, 11rem); }
+.big-number.timer.warn { color: var(--err); }
+.timer-progress { max-width: 640px; margin: 0 auto 8px; height: 14px; }
+.timer-progress > span { background: var(--red); transition: width 0.25s linear; }
+.center-row { justify-content: center; }
+.inline-field { flex-direction: row; align-items: center; margin: 0; }
+.inline-field input { width: 90px; }
+.group-card h3 { margin: 0; }
+.member-list { padding-left: 0; list-style: none; margin: 10px 0 0; }
+.member-list li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.mini-number {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 6px; border-radius: 50%;
+  background: var(--red); color: #fff; font-weight: 700; font-size: 0.85rem;
+}
+.kelas-stage:fullscreen .group-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+/* ---------- Penelitian & perangkat ajar ---------- */
+td.best-choice { background: var(--ok-soft); }
+.modul h3 { font-size: 12pt; margin: 12px 0 4px; }
+.lampiran-lkpd { border: 1px dashed #000; padding: 12px; margin-bottom: 8px; }
+.lkpd .sign td { border: none; text-align: center; width: 50%; padding-top: 24px; }
+@media print { .lampiran-lkpd { page-break-before: always; border: none; padding: 0; } }
+
+/* Menu muat satu baris di layar lebar */
+@media (min-width: 901px) {
+  .header-inner { max-width: 1280px; gap: 12px; }
+  .main-nav { gap: 2px; }
+  .main-nav a { padding: 8px 9px; font-size: 0.9rem; }
+}
+.row + h2, .row + .grid { margin-top: 20px; }
